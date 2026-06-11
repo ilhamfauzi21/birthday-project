@@ -821,13 +821,18 @@ $("songArtist").textContent=CONFIG.music.artist;
 
 
 (function(){
-  const wrap=$("stats"); let years=0,days=0;
-  if(CONFIG.birthdate){
-    const b=new Date(CONFIG.birthdate),now=new Date();
-    days=Math.floor((now-b)/86400000); years=Math.floor(days/365.25);
-  }
-  [{n:years||"∞",l:"Years of You"},{n:(days||0).toLocaleString(),l:"Days on Earth"},{n:"∞",l:"Reasons to Love You"}]
-    .forEach(d=>{const el=document.createElement("div");el.className="stat";el.innerHTML=`<div class="num">${d.n}</div><div class="lab">${d.l}</div>`;wrap.appendChild(el);});
+  const wrap=$("stats");
+
+  [
+    {n:"21", l:"Years of You"},
+    {n:"7.670", l:"Days on Earth"},
+    {n:"∞", l:"Reasons to Love You"}
+  ].forEach(d=>{
+    const el=document.createElement("div");
+    el.className="stat";
+    el.innerHTML=`<div class="num">${d.n}</div><div class="lab">${d.l}</div>`;
+    wrap.appendChild(el);
+  });
 })();
 
 CONFIG.qualities.forEach((q,i)=>{
