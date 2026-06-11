@@ -471,7 +471,7 @@
     height:min(680px,92vw);
     border-radius:50%;
     transform:translate(-50%,-50%);
-    background:radial-gradient(circle,rgba(255,197,218,.18),rgba(227,107,153,.08) 38%,transparent 68%);
+    background:radial-gradient(circle,rgba(255,219,110,.22),rgba(255,180,76,.10) 38%,transparent 68%);
     filter:blur(4px);
     pointer-events:none;
     animation:threeRoseAura 5s ease-in-out infinite;
@@ -491,7 +491,7 @@
   }
   .three-rose-section h2 em{
     font-style:italic;
-    color:var(--rose-soft);
+    color:#ffd86f;
   }
   #threeRoseCanvasWrap{
     position:relative;
@@ -618,15 +618,15 @@
     <span class="three-rose-spark s4">✧</span>
 
     <div class="flourish reveal">✦</div>
-    <div class="eyebrow reveal">a rose that never fades</div>
-    <h2 class="reveal">A Rose, <em>Blooming Just For You</em></h2>
+    <div class="eyebrow reveal">a sunflower that follows your light</div>
+    <h2 class="reveal">A Sunflower, <em>Blooming Just For You</em></h2>
 
     <div id="threeRoseCanvasWrap" class="reveal">
       <canvas id="threeRoseCanvas"></canvas>
-      <div class="three-rose-fallback" id="threeRoseFallback">🌹</div>
+      <div class="three-rose-fallback" id="threeRoseFallback">🌻</div>
     </div>
 
-    <div class="three-rose-hint reveal">drag / swipe to spin the rose 🌹</div>
+    <div class="three-rose-hint reveal">drag / swipe to spin the sunflower 🌻</div>
   </section>
 
   <div class="floating-song-card reveal" id="floatingSongCard">
@@ -757,9 +757,9 @@ const CONFIG = {
   // Tanggal lahir (YYYY-MM-DD) untuk penghitung otomatis. Kosongkan "" kalau tak mau.
   birthdate: "2000-06-08",
 
-  // Warna bunga 3D canvas
-  threeRoseBaseColor: "#9e2a4f",
-  threeRoseTipColor:  "#ffc4dc",
+  // Warna sunflower 3D canvas
+  threeRoseBaseColor: "#cc7a14",
+  threeRoseTipColor:  "#ffe17d",
 
   letter:
     "On the day you were born, the best thing that ever happened to this world began. " +
@@ -826,16 +826,8 @@ $("songArtist").textContent=CONFIG.music.artist;
     const b=new Date(CONFIG.birthdate),now=new Date();
     days=Math.floor((now-b)/86400000); years=Math.floor(days/365.25);
   }
-  [
-  {n:"21", l:"Years of You"},
-  {n:"7.670", l:"Days on Earth"},
-  {n:"∞", l:"Reasons to Love You"}
-].forEach(d=>{
-  const el=document.createElement("div");
-  el.className="stat";
-  el.innerHTML=`<div class="num">${d.n}</div><div class="lab">${d.l}</div>`;
-  wrap.appendChild(el);
-});
+  [{n:years||"∞",l:"Years of You"},{n:(days||0).toLocaleString(),l:"Days on Earth"},{n:"∞",l:"Reasons to Love You"}]
+    .forEach(d=>{const el=document.createElement("div");el.className="stat";el.innerHTML=`<div class="num">${d.n}</div><div class="lab">${d.l}</div>`;wrap.appendChild(el);});
 })();
 
 CONFIG.qualities.forEach((q,i)=>{
@@ -1047,9 +1039,9 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);
 
 
 /* ============================================================
-   3D BLOOMING ROSE / FLOWER CANVAS (Three.js)
+   3D BLOOMING SUNFLOWER CANVAS (Three.js)
    ============================================================ */
-(function buildThreeRoseFlower(){
+(function buildThreeSunflower(){
   const canvas=$("threeRoseCanvas");
   const wrap=$("threeRoseCanvasWrap");
   const fallback=$("threeRoseFallback");
@@ -1066,53 +1058,73 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);
 
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(42,1,0.1,100);
-  camera.position.set(0,1.4,7.2);
-  camera.lookAt(0,1.0,0);
+  camera.position.set(0,1.45,7.5);
+  camera.lookAt(0,1.15,0);
 
-  scene.add(new THREE.AmbientLight(0xffd5e2,0.55));
+  scene.add(new THREE.AmbientLight(0xfff2d2,0.78));
 
-  const key=new THREE.DirectionalLight(0xfff0e6,1.0);
-  key.position.set(3,6,4);
+  const key=new THREE.DirectionalLight(0xfff6d6,1.25);
+  key.position.set(4,7,5);
   scene.add(key);
 
-  const rim=new THREE.PointLight(0xff79a8,1.4,30);
-  rim.position.set(-4,2,-3);
+  const warmFill=new THREE.PointLight(0xffc24f,1.2,35);
+  warmFill.position.set(-4,3,4);
+  scene.add(warmFill);
+
+  const rim=new THREE.PointLight(0xfff0b0,1.0,28);
+  rim.position.set(3,1,-4);
   scene.add(rim);
 
-  const fill=new THREE.PointLight(0xffd98a,0.7,30);
-  fill.position.set(4,0,3);
-  scene.add(fill);
+  const sun=new THREE.Group();
+  scene.add(sun);
 
-  const cBase=new THREE.Color(CONFIG.threeRoseBaseColor||"#9e2a4f");
-  const cTip =new THREE.Color(CONFIG.threeRoseTipColor ||"#ffc4dc");
+  const cBase=new THREE.Color(CONFIG.threeRoseBaseColor||"#cc7a14");
+  const cTip =new THREE.Color(CONFIG.threeRoseTipColor ||"#ffe17d");
+  const cDeep=new THREE.Color("#8d4f12");
 
   function makePetal(){
-    const g=new THREE.PlaneGeometry(1.1,1.6,12,18);
+    const g=new THREE.PlaneGeometry(0.62,1.9,12,24);
     const pos=g.attributes.position;
     const colors=[];
 
     for(let i=0;i<pos.count;i++){
       let x=pos.getX(i);
       let y=pos.getY(i);
-      let t=(y+0.8)/1.6;
+      let t=(y+0.95)/1.9;
       t=Math.max(0,Math.min(1,t));
 
-      let w=Math.pow(Math.sin(t*Math.PI),0.7);
-      x*=(0.16+w);
+      const width=0.18+Math.pow(Math.sin(t*Math.PI),0.72)*0.92;
+      x*=width;
 
-      let z=Math.pow(Math.abs(x),2)*1.15;
-      z-=Math.pow(t,2.2)*0.55;
-      z+=Math.sin(x*7)*0.02*t;
-
+      let z=Math.pow(Math.abs(x),1.7)*0.42;
+      z-=Math.pow(t,1.9)*0.52;
+      z+=Math.sin(t*Math.PI)*0.06;
       pos.setX(i,x);
       pos.setZ(i,z);
 
-      const c=cBase.clone().lerp(cTip,Math.min(1,t*1.05));
-      colors.push(c.r,c.g,c.b);
+      const color=cBase.clone().lerp(cTip,Math.min(1,t*1.12));
+      if(t<0.18) color.lerp(cDeep,(0.18-t)/0.18*0.45);
+      colors.push(color.r,color.g,color.b);
     }
 
     g.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
-    g.translate(0,0.8,0);
+    g.translate(0,0.95,0);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  function makeLeaf(){
+    const g=new THREE.PlaneGeometry(1.2,0.72,10,12);
+    const pos=g.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      let x=pos.getX(i), y=pos.getY(i);
+      const t=(y+0.36)/0.72;
+      x*=0.16+Math.sin(t*Math.PI)*1.0;
+      const z=Math.sin(t*Math.PI)*0.18 + (x>0?1:-1)*Math.abs(x)*0.12;
+      pos.setX(i,x);
+      pos.setZ(i,z);
+    }
+    g.translate(0,0.36,0);
     g.computeVertexNormals();
     return g;
   }
@@ -1120,109 +1132,122 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);
   const petalGeo=makePetal();
   const petalMat=new THREE.MeshStandardMaterial({
     vertexColors:true,
-    roughness:0.5,
+    roughness:0.62,
     metalness:0.0,
     side:THREE.DoubleSide,
-    emissive:new THREE.Color("#3a0c1d"),
-    emissiveIntensity:0.35
+    emissive:new THREE.Color("#5a2d02"),
+    emissiveIntensity:0.16
   });
 
-  const rose=new THREE.Group();
-  scene.add(rose);
-
-  const GA=Math.PI*(3-Math.sqrt(5));
-  const COUNT=34;
   const petals=[];
-
-  for(let i=0;i<COUNT;i++){
-    const t=i/(COUNT-1);
-    const group=new THREE.Group();
-    group.rotation.y=i*GA;
-
-    const mesh=new THREE.Mesh(petalGeo,petalMat);
-    const sc=0.42+t*1.15;
-
-    mesh.userData={
-      openTilt:THREE.MathUtils.degToRad(6+t*78),
-      sc:sc
-    };
-
-    mesh.scale.setScalar(0.12);
-    mesh.rotation.x=THREE.MathUtils.degToRad(4);
-    group.position.y=-t*0.28;
-    group.add(mesh);
-    rose.add(group);
-    petals.push(mesh);
+  function addRing(count, radius, scale, tiltBase, yOff, zOff, rotateOffset){
+    for(let i=0;i<count;i++){
+      const holder=new THREE.Group();
+      const ang=(i/count)*Math.PI*2 + (rotateOffset||0);
+      holder.rotation.y=ang;
+      holder.position.y=yOff||0;
+      const mesh=new THREE.Mesh(petalGeo,petalMat);
+      mesh.position.z=radius;
+      mesh.position.y=zOff||0;
+      mesh.scale.setScalar(0.12);
+      mesh.rotation.x=THREE.MathUtils.degToRad(2);
+      mesh.userData={
+        sc:scale,
+        openTilt:THREE.MathUtils.degToRad(tiltBase + (i%2?8:-6)),
+        sway:Math.random()*Math.PI*2
+      };
+      holder.add(mesh);
+      sun.add(holder);
+      petals.push(mesh);
+    }
   }
 
-  const core=new THREE.Mesh(
-    new THREE.SphereGeometry(0.22,16,16),
-    new THREE.MeshStandardMaterial({
-      color:"#6e1734",
-      roughness:.6,
-      emissive:"#2a0813",
-      emissiveIntensity:.4
-    })
-  );
-  core.position.y=0.18;
-  rose.add(core);
+  addRing(22,1.05,1.24,78,0.02,0.04,0.08);
+  addRing(18,0.76,0.98,58,0.12,0.06,0.18);
 
-  const green=new THREE.MeshStandardMaterial({
-    color:"#3c7a3c",
-    roughness:.7,
-    side:THREE.DoubleSide
+  const diskMat=new THREE.MeshStandardMaterial({
+    color:"#4f2a0f",
+    roughness:0.95,
+    metalness:0.02,
+    emissive:"#1b0f06",
+    emissiveIntensity:0.24
+  });
+  const disk=new THREE.Mesh(new THREE.CylinderGeometry(0.82,0.88,0.3,44,1),diskMat);
+  disk.rotation.x=Math.PI/2;
+  disk.position.y=0.18;
+  sun.add(disk);
+
+  const diskInner=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.56,0.34,36,1),new THREE.MeshStandardMaterial({
+    color:"#2b1709",
+    roughness:1,
+    emissive:"#140a04",
+    emissiveIntensity:0.28
+  }));
+  diskInner.rotation.x=Math.PI/2;
+  diskInner.position.set(0,0.19,0.03);
+  sun.add(diskInner);
+
+  const seedGroup=new THREE.Group();
+  for(let i=0;i<180;i++){
+    const r=(i/180)*0.46 + Math.random()*0.03;
+    const a=i*2.39996323;
+    const s=new THREE.Mesh(new THREE.SphereGeometry(0.022+Math.random()*0.014,6,6),new THREE.MeshStandardMaterial({color:i%3?"#6a3c16":"#8a511d",roughness:1}));
+    s.position.set(Math.cos(a)*r,0.22+Math.sin(i)*0.002,Math.sin(a)*r);
+    seedGroup.add(s);
+  }
+  seedGroup.rotation.x=Math.PI/2;
+  seedGroup.position.z=0.06;
+  sun.add(seedGroup);
+
+  const greenMat=new THREE.MeshStandardMaterial({
+    color:"#4f9a34",
+    roughness:.82,
+    side:THREE.DoubleSide,
+    emissive:"#173d11",
+    emissiveIntensity:.18
   });
 
-  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.08,3.4,10),green);
-  stem.position.y=-1.85;
-  rose.add(stem);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.085,3.95,14),greenMat);
+  stem.position.y=-1.98;
+  sun.add(stem);
 
-  const calyx=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.5,10,1,true),green);
-  calyx.position.y=-0.18;
-  calyx.rotation.x=Math.PI;
-  rose.add(calyx);
-
-  function leaf(yy,side){
-    const lg=petalGeo.clone();
-    const m=new THREE.Mesh(lg,green);
-    m.scale.set(0.6,0.6,0.6);
-    m.position.set(side*0.32,yy,0);
-    m.rotation.set(
-      THREE.MathUtils.degToRad(80),
-      0,
-      side*THREE.MathUtils.degToRad(40)
-    );
-    rose.add(m);
+  const leafGeo=makeLeaf();
+  function addLeaf(x,y,ry,rz,sc){
+    const leaf=new THREE.Mesh(leafGeo,greenMat);
+    leaf.scale.set(sc,sc,sc);
+    leaf.position.set(x,y,0);
+    leaf.rotation.set(THREE.MathUtils.degToRad(78),THREE.MathUtils.degToRad(ry),THREE.MathUtils.degToRad(rz));
+    sun.add(leaf);
   }
+  addLeaf(-0.52,-1.42,-10,38,0.92);
+  addLeaf(0.48,-2.08,12,-46,0.78);
 
-  leaf(-1.5,1);
-  leaf(-2.2,-1);
+  const calyx=new THREE.Mesh(new THREE.ConeGeometry(0.42,0.62,10,1,true),greenMat);
+  calyx.position.y=-0.08;
+  calyx.rotation.x=Math.PI;
+  sun.add(calyx);
 
-  const floatGeo=new THREE.PlaneGeometry(0.16,0.22);
+  const floatGeo=new THREE.PlaneGeometry(0.18,0.26);
   const floatMat=new THREE.MeshStandardMaterial({
-    color:"#f2aac4",
-    roughness:.6,
+    color:"#ffd76c",
+    roughness:.56,
     side:THREE.DoubleSide,
     transparent:true,
-    opacity:.85
+    opacity:.86
   });
-
   const floaters=[];
-  for(let i=0;i<26;i++){
-    const m=new THREE.Mesh(floatGeo,floatMat);
-    m.position.set((Math.random()-.5)*7,(Math.random()-.2)*7,(Math.random()-.5)*5);
+  for(let i=0;i<28;i++){
+    const m=new THREE.Mesh(i%4?floatGeo:petalGeo,floatMat);
+    const sc=i%4? (0.7+Math.random()*0.3):(0.08+Math.random()*0.08);
+    m.scale.setScalar(sc);
+    m.position.set((Math.random()-.5)*7,(Math.random()-.18)*7,(Math.random()-.5)*5);
     m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
-    m.userData={
-      sp:0.004+Math.random()*0.01,
-      rx:(Math.random()-.5)*0.03,
-      ry:(Math.random()-.5)*0.03,
-      sw:Math.random()*6
-    };
+    m.userData={sp:0.004+Math.random()*0.01,rx:(Math.random()-.5)*0.03,ry:(Math.random()-.5)*0.03,sw:Math.random()*6};
     scene.add(m);
     floaters.push(m);
   }
 
-  function resizeThreeRose(){
+  function resizeThreeSunflower(){
     const w=wrap.clientWidth;
     const h=wrap.clientHeight;
     renderer.setSize(w,h,false);
@@ -1230,95 +1255,69 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);
     camera.updateProjectionMatrix();
   }
 
-  resizeThreeRose();
-  window.addEventListener("resize",resizeThreeRose);
-  if("ResizeObserver" in window){
-    new ResizeObserver(resizeThreeRose).observe(wrap);
-  }
+  resizeThreeSunflower();
+  addEventListener("resize",resizeThreeSunflower);
+  if(window.ResizeObserver){ new ResizeObserver(resizeThreeSunflower).observe(wrap); }
 
-  let dragging=false;
-  let px=0,py=0;
-  let velY=0.0035;
-  let targetX=-0.15;
-  let curX=-0.15;
-  let rotY=0;
+  let dragging=false, px=0, py=0;
+  let velY=0.004;
+  let targetX=-0.12, curX=-0.12;
+  let rotY=0.2;
 
   canvas.addEventListener("pointerdown",e=>{
     dragging=true;
-    px=e.clientX;
-    py=e.clientY;
-    if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
+    px=e.clientX; py=e.clientY;
+    canvas.setPointerCapture(e.pointerId);
   });
 
   canvas.addEventListener("pointermove",e=>{
     if(!dragging)return;
-    const dx=e.clientX-px;
-    const dy=e.clientY-py;
-    px=e.clientX;
-    py=e.clientY;
+    const dx=e.clientX-px, dy=e.clientY-py;
+    px=e.clientX; py=e.clientY;
     rotY+=dx*0.01;
     targetX+=dy*0.006;
-    targetX=Math.max(-0.9,Math.min(0.7,targetX));
-    velY=0.0035;
+    targetX=Math.max(-0.9,Math.min(0.55,targetX));
+    velY=0.0036;
   });
 
   const stop=()=>dragging=false;
   canvas.addEventListener("pointerup",stop);
   canvas.addEventListener("pointerleave",stop);
+  canvas.addEventListener("pointercancel",stop);
 
-  let bloomStart=null;
+  let bloomStart=performance.now();
   const ease=x=>1-Math.pow(1-x,3);
-
-  function startBloom(){
-    if(bloomStart===null)bloomStart=performance.now();
-  }
-
-  if("IntersectionObserver" in window){
-    const rio=new IntersectionObserver(es=>{
-      es.forEach(e=>{
-        if(e.isIntersecting)startBloom();
-      });
-    },{threshold:.22});
-    rio.observe(wrap);
-  }else{
-    startBloom();
-  }
-
   let t0=performance.now();
 
   function tick(now){
     requestAnimationFrame(tick);
-    const dt=Math.min(0.05,(now-t0)/1000);
     t0=now;
 
-    let p=0;
-    if(bloomStart!==null){
-      p=ease(Math.min(1,(now-bloomStart)/2600));
-    }
+    const p=ease(Math.min(1,(now-bloomStart)/2400));
 
-    petals.forEach(m=>{
+    petals.forEach((m,idx)=>{
       const d=m.userData;
       m.scale.setScalar(THREE.MathUtils.lerp(0.12,d.sc,p));
-      m.rotation.x=THREE.MathUtils.lerp(
-        THREE.MathUtils.degToRad(4),
-        d.openTilt,
-        p
-      );
+      m.rotation.x=THREE.MathUtils.lerp(THREE.MathUtils.degToRad(2),d.openTilt,p);
+      m.rotation.z=Math.sin(now/1200 + d.sway)*0.05;
     });
 
-    if(!dragging)rotY+=velY;
-    rose.rotation.y=rotY;
+    if(!dragging){ rotY+=velY; }
+    sun.rotation.y=rotY;
     curX+=(targetX-curX)*0.08;
-    rose.rotation.x=curX;
-    rose.position.y=1.0+Math.sin(now/1400)*0.06;
+    sun.rotation.x=curX;
+    sun.position.y=0.92+Math.sin(now/1500)*0.05;
+
+    disk.rotation.z += 0.0022;
+    seedGroup.rotation.z -= 0.0018;
 
     floaters.forEach(m=>{
       m.position.y-=m.userData.sp;
       m.rotation.x+=m.userData.rx;
       m.rotation.y+=m.userData.ry;
-      m.position.x+=Math.sin(now/1000+m.userData.sw)*0.0015;
-      if(m.position.y<-3.5){
-        m.position.y=3.5;
+      m.position.x+=Math.sin(now/1000+m.userData.sw)*0.0018;
+      if(m.position.y<-3.6){
+        m.position.y=3.6;
         m.position.x=(Math.random()-.5)*7;
       }
     });
@@ -1327,7 +1326,7 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);
   }
 
   requestAnimationFrame(tick);
-})();
+})();;
 </script>
 </body>
 </html>
